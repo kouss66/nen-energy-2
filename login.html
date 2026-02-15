@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nen Flow Grid</title>
+<link rel="stylesheet" href="style.css">
+<script src="java.js"></script>
+</head>
+<body>
+
+<h2>Grille d'Énergie Nen - Hunter in Grid</h2>
+
+<label>Nombre de lignes : <input type="number" id="rows" value="3" min="1"></label>
+<label>Nombre de colonnes : <input type="number" id="cols" value="3" min="1"></label>
+<button onclick="createGrid()">Créer la grille</button>
+
+<div id="grid-inputs"></div>
+<button onclick="findNenFlow()">Trouver le chemin et déplacer le Hunter</button>
+
+<p id="result"></p>
+<table id="grid-table"></table>
+</body>
+</html>
