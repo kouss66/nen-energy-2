@@ -1,24 +1,31 @@
 let gridValues = [];
+let hunterPos = { i: 0, j: 0 };
 
-function createGrid() {
+// Générer une grille aléatoire
+function generateRandomGrid() {
     const rows = parseInt(document.getElementById('rows').value);
     const cols = parseInt(document.getElementById('cols').value);
-    const container = document.getElementById('grid-inputs');
-    container.innerHTML = '';
 
-    gridValues = Array(rows).fill().map(() => Array(cols).fill(0));
-
-    for (let i = 0; i < rows; i++) {
-        const input = document.createElement('input');
-        input.id = 'row-' + i;
-        input.placeholder = `Ligne ${i+1} : séparez les nombres par espace`;
-        container.appendChild(input);
-        container.appendChild(document.createElement('br'));
-    }
+    // Remplir la grille avec des nombres aléatoires entre 1 et 99
+    gridValues = Array(rows).fill().map(() =>
+        Array(cols).fill().map(() => Math.floor(Math.random() * 99) + 1)
+    );
 
     drawTable(rows, cols);
+
+    // Afficher les valeurs dans la grille et placer le Hunter
+    const table = document.getElementById('grid-table');
+    for (let i=0;i<rows;i++)
+        for (let j=0;j<cols;j++)
+            table.rows[i].cells[j].textContent = gridValues[i][j];
+
+    // Placer le Hunter en haut à gauche
+    hunterPos = { i: 0, j: 0 };
+    table.rows[0].cells[0].classList.add('hunter');
+    document.getElementById('result').textContent = 'Utilise les flèches pour déplacer le Hunter';
 }
 
+// Dessiner le tableau HTML
 function drawTable(rows, cols) {
     const table = document.getElementById('grid-table');
     table.innerHTML = '';
@@ -31,77 +38,42 @@ function drawTable(rows, cols) {
         }
         table.appendChild(tr);
     }
-
-    // Placer le Hunter dans la première cellule initialement
-    table.rows[0].cells[0].textContent = "🧍";
 }
 
-function findNenFlow() {
-    const rows = parseInt(document.getElementById('rows').value);
-    const cols = parseInt(document.getElementById('cols').value);
-
-    // Lire les valeurs de la grille
-    for (let i = 0; i < rows; i++) {
-        const line = document.getElementById('row-' + i).value.trim().split(/\s+/);
-        if (line.length !== cols) {
-            alert(`Erreur : la ligne ${i+1} doit contenir ${cols} nombres.`);
-            return;
-        }
-        gridValues[i] = line.map(Number);
-    }
-
-    const path = [];
-    function dfs(i,j,lastEnergy) {
-        const current = gridValues[i][j];
-        if (current <= lastEnergy) return false;
-        path.push([i,j]);
-        if (i===rows-1 && j===cols-1) return true;
-        if (j+1<cols && dfs(i,j+1,current)) return true;
-        if (i+1<rows && dfs(i+1,j,current)) return true;
-        path.pop();
-        return false;
-    }
-
+// Déplacement du Hunter avec les flèches
+document.addEventListener('keydown', (e) => {
     const table = document.getElementById('grid-table');
-    for (let i = 0; i < rows; i++)
-        for (let j = 0; j < cols; j++)
-            table.rows[i].cells[j].classList.remove('path');
+    if (!table.rows.length) return;
 
-    // Remplir les nombres dans la table
-    for (let i=0;i<rows;i++)
-        for (let j=0;j<cols;j++)
-            table.rows[i].cells[j].textContent = gridValues[i][j];
+    let { i, j } = hunterPos;
+    let nextI = i;
+    let nextJ = j;
 
-    const resultText = document.getElementById('result');
+    if (e.key === 'ArrowRight') nextJ++;
+    else if (e.key === 'ArrowLeft') nextJ--;
+    else if (e.key === 'ArrowDown') nextI++;
+    else if (e.key === 'ArrowUp') nextI--;
+    else return;
 
-    if (dfs(0,0,0)) {
-        path.forEach(([i,j]) => table.rows[i].cells[j].classList.add('path'));
-        resultText.textContent = 'Chemin Nen Flow trouvé !';
-        animateHunter(path);
+    // Vérifier limites de la grille
+    if (nextI < 0 || nextI >= gridValues.length || nextJ < 0 || nextJ >= gridValues[0].length) return;
+
+    // Vérifier la règle Nen Flow
+    if (gridValues[nextI][nextJ] > gridValues[i][j]) {
+        // Déplacer Hunter
+        table.rows[i].cells[j].classList.remove('hunter');
+        table.rows[i].cells[j].classList.add('path'); // marquer le chemin
+
+        hunterPos = { i: nextI, j: nextJ };
+        table.rows[nextI].cells[nextJ].classList.add('hunter');
+
+        // Vérifier si atteint la case bas droite
+        if (nextI === gridValues.length - 1 && nextJ === gridValues[0].length - 1) {
+            document.getElementById('result').textContent = '🎉 Bravo ! Hunter a atteint le bas droit.';
+        } else {
+            document.getElementById('result').textContent = 'Hunter se déplace...';
+        }
     } else {
-        resultText.textContent = "Aucun chemin Nen Flow possible.";
+        document.getElementById('result').textContent = 'Impossible : la valeur doit être supérieure à la case précédente.';
     }
-}
-
-function animateHunter(path) {
-    const table = document.getElementById('grid-table');
-    let step = 0;
-
-    function moveStep() {
-        if (step > 0) {
-            // Remettre la valeur Nen de la cellule précédente
-            const [prevI, prevJ] = path[step-1];
-            table.rows[prevI].cells[prevJ].textContent = gridValues[prevI][prevJ];
-        }
-
-        if (step >= path.length) return;
-
-        const [i,j] = path[step];
-        table.rows[i].cells[j].textContent = "🧍"; // Hunter emoji
-        step++;
-        setTimeout(moveStep, 500); // 0.5s par étape
-    }
-
-    moveStep();}
-
-
+});

@@ -9,14 +9,11 @@
 </head>
 <body>
 
-<h2>Grille d'Énergie Nen - Hunter in Grid</h2>
+<h2>Nen Flow - Hunter dans une grille aléatoire</h2>
 
-<label>Nombre de lignes : <input type="number" id="rows" value="3" min="1"></label>
-<label>Nombre de colonnes : <input type="number" id="cols" value="3" min="1"></label>
-<button onclick="createGrid()">Créer la grille</button>
-
-<div id="grid-inputs"></div>
-<button onclick="findNenFlow()">Trouver le chemin et déplacer le Hunter</button>
+<label>Nombre de lignes : <input type="number" id="rows" value="5" min="1"></label>
+<label>Nombre de colonnes : <input type="number" id="cols" value="5" min="1"></label>
+<button onclick="generateRandomGrid()">Générer la grille aléatoire</button>
 
 <p id="result"></p>
 <table id="grid-table"></table>
